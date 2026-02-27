@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ربات تریدر — قیمت زنده</title>
+<title>ربات تریدر نوبیتکس — قیمت واقعی</title>
 <link rel="stylesheet" href="style.css">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Vazirmatn:wght@300;400;600;700&display=swap" rel="stylesheet">
 </head>
@@ -11,184 +11,169 @@
 <div class="wrap">
 
   <header class="hdr">
-    <div class="logo">TRADE<b>BOT</b><span class="logo-sub"> قیمت زنده</span></div>
+    <div class="logo">TRADE<b>BOT</b><span class="logo-sub"> نوبیتکس زنده</span></div>
     <div class="hdr-right">
-      <div class="pill">دلار: <span id="usdPill">...</span> ت</div>
-      <div class="pill">منبع: <span class="c-accent">CoinGecko</span></div>
+      <div class="pill">تتر: <span id="usdPill">...</span> ت</div>
+      <div class="pill">منبع: <span class="c-accent">Nobitex API</span></div>
       <div class="dot-live"><div class="dot" id="liveDot"></div><span id="liveTxt">اتصال...</span></div>
     </div>
   </header>
 
   <div class="api-banner loading" id="apiBanner">
-    <span id="apiMsg"><span class="spinner"></span> در حال دریافت قیمت‌های واقعی...</span>
+    <span id="apiMsg"><span class="spinner"></span> در حال دریافت داده‌های واقعی از نوبیتکس...</span>
     <div class="banner-actions">
       <span id="lastUpTime"></span>
-      <button class="refresh-btn" onclick="app.fetchAll()">🔄 بروزرسانی</button>
+      <button class="refresh-btn" onclick="app.fetchAll()">🔄 بروزرسانی دستی</button>
     </div>
   </div>
 
-  <nav class="menu">
-    <div class="mtab active" id="tab-crypto" onclick="app.switchTab('crypto')">₿ رمزارز <span class="badge">8</span></div>
-    <div class="mtab" id="tab-fiat" onclick="app.switchTab('fiat')">💱 فیات <span class="badge purple">5</span></div>
-    <div class="mtab push-right" id="tab-qty" onclick="app.switchTab('qty')">🎯 تحلیل مقدار</div>
-    <div class="menu-controls">
-      <label>نمودار:</label>
-      <select class="mini" onchange="app.setChartType(this.value)">
-        <option value="line">خطی</option>
-        <option value="candle">کندل</option>
-      </select>
-      <label>بروزرسانی:</label>
-      <select class="mini" onchange="app.setRefreshInterval(this.value)">
-        <option value="60000">۱ دقیقه</option>
-        <option value="30000" selected>۳۰ ثانیه</option>
-        <option value="15000">۱۵ ثانیه</option>
-      </select>
-    </div>
-  </nav>
+  <main class="grid-main">
+    
+    <aside class="side-panel">
+      <div class="tabs">
+        <button class="tab active" id="tab-crypto" onclick="app.switchTab('crypto')">رمزارزها</button>
+        <button class="tab" id="tab-fiat" onclick="app.switchTab('fiat')">ارزهای فیات</button>
+      </div>
+      
+      <div class="market-list active" id="panel-crypto">
+        <div class="m-grid" id="cgrid"></div>
+      </div>
+      
+      <div class="market-list" id="panel-fiat">
+        <div class="m-grid" id="fgrid"></div>
+      </div>
+    </aside>
 
-  <div class="mpanel active" id="panel-crypto"><div class="mgrid" id="cgrid"></div></div>
-  <div class="mpanel" id="panel-fiat"><div class="mgrid" id="fgrid"></div></div>
-  <div class="mpanel" id="panel-qty" style="text-align:center;color:var(--dim);padding:14px;font-size:12px">پانل تحلیل مقدار در سمت راست ⬅</div>
-
-  <div class="abar">
-    <span id="aIco" class="abar-ico">₿</span>
-    <span>بازار:</span>
-    <strong id="aPair" class="c-accent">BTC/تومان</strong>
-    <span class="tag accent-tag" id="aTypeLbl">رمزارز</span>
-    <span class="tag dim-tag push-right">CoinGecko API</span>
-  </div>
-
-  <div class="main-grid">
-
-    <div class="left-col">
-
-      <div class="price-card">
-        <div class="price-top">
+    <section class="chart-area">
+      <div class="chart-header">
+        <div class="asset-info">
+          <div class="asset-icon" id="aIco">₿</div>
           <div>
-            <div class="big-price" id="priceUSD"><span class="spinner"></span> دریافت...</div>
-            <div class="price-toman" id="priceToman"></div>
-            <div class="price-chg" id="pChg"></div>
-          </div>
-          <div class="price-right">
-            <div class="sym" id="symLbl">BTC</div>
-            <div class="sym-full" id="fullLbl">Bitcoin</div>
-            <div class="mcap">مارکت کپ: <span id="mCapLbl">—</span></div>
+            <div class="asset-pair" id="aPair">BTC/IRT</div>
+            <div class="asset-type" id="aTypeLbl">رمزارز</div>
           </div>
         </div>
-        <div class="price-stats">
-          <div class="pstat">H24: <span id="hi24">—</span></div>
-          <div class="pstat">L24: <span id="lo24">—</span></div>
-          <div class="pstat">Vol: <span id="vol24">—</span></div>
-          <div class="pstat">ATH: <span id="athVal">—</span></div>
+        <div class="price-block">
+          <div class="price-main" id="priceUSD">0</div>
+          <div class="price-sub" id="priceToman">0</div>
+        </div>
+        <div class="price-chg" id="pChg">0%</div>
+      </div>
+
+      <div class="chart-tools">
+        <div class="tool-group">
+          <button class="tbtn" onclick="app.setChartType('line')">خطی</button>
+          <button class="tbtn" onclick="app.setChartType('candle')">تکنیکال</button>
+        </div>
+        <div class="tool-group">
+          <label>بروزرسانی:</label>
+          <select class="mini" onchange="app.setRefreshInterval(this.value)">
+            <option value="60000">۱ دقیقه</option>
+            <option value="10000">۱۰ ثانیه</option>
+            <option value="3000" selected>۳ ثانیه</option>
+          </select>
         </div>
       </div>
 
-      <div class="chart-box">
-        <div class="chart-hdr">
-          <span class="chart-lbl">نمودار قیمت (تومان)</span>
-          <span class="real-badge">● داده واقعی</span>
+      <div class="canvas-container">
+        <canvas id="mainChart"></canvas>
+      </div>
+
+      <div class="ind-grid">
+        <div class="ind-card">
+          <div class="ind-head">RSI (14) <span id="rsiNum" class="val">50</span></div>
+          <canvas id="rsiChart"></canvas>
         </div>
-        <canvas id="mainChart" height="280"></canvas>
-      </div>
-
-      <div class="chart-box">
-        <div class="chart-hdr">
-          <span class="chart-lbl">RSI (14)</span>
-          <span id="rsiLive" class="chart-live"></span>
+        <div class="ind-card">
+          <div class="ind-head">MACD <span id="macdNum" class="val">0.00</span></div>
+          <canvas id="macdChart"></canvas>
         </div>
-        <canvas id="rsiChart" height="80"></canvas>
-      </div>
-
-      <div class="chart-box">
-        <div class="chart-hdr">
-          <span class="chart-lbl">MACD</span>
-          <span id="macdLive" class="chart-live"></span>
+        <div class="ind-card">
+          <div class="ind-head">حجم معاملات <span id="volLive" class="val">...</span></div>
+          <canvas id="volChart"></canvas>
         </div>
-        <canvas id="macdChart" height="80"></canvas>
+      </div>
+    </section>
+
+    <aside class="side-panel">
+      <div class="sig-card">
+        <div class="sec-title">🎯 سیگنال هوشمند</div>
+        <div class="sig-box wait" id="sigBox">
+          <div class="sig-status" id="sigTxt">درحال تحلیل...</div>
+          <div class="sig-info" id="sigWhy">منتظر دریافت داده‌های بازار</div>
+          <div class="sig-time" id="sigTime">--:--:--</div>
+        </div>
+        <div class="conf-wrap">
+          <div class="conf-label">قدرت سیگنال: <span id="confPct">0</span>%</div>
+          <div class="conf-bg"><div class="conf-bar" id="confBar"></div></div>
+        </div>
+        <div class="mini-inds">
+          <div class="mi-item">RSI: <b id="rsiLive">—</b></div>
+          <div class="mi-item">MACD: <b id="macdLive">—</b></div>
+          <div class="mi-item">BB: <b id="bbNum">—</b></div>
+        </div>
       </div>
 
-      <div class="chart-box">
-        <div class="chart-hdr"><span class="chart-lbl">Volume — حجم معاملات</span></div>
-        <canvas id="volChart" height="60"></canvas>
-      </div>
-
-      <div class="ind-row">
-        <div class="ind-card"><div class="ind-lbl">RSI (14)</div><div class="ind-val" id="rsiNum">—</div></div>
-        <div class="ind-card"><div class="ind-lbl">MACD</div><div class="ind-val" id="macdNum">—</div></div>
-        <div class="ind-card"><div class="ind-lbl">Bollinger</div><div class="ind-val" id="bbNum">—</div></div>
-        <div class="ind-card"><div class="ind-lbl">تغییر ۲۴h</div><div class="ind-val" id="chg24Num">—</div></div>
-      </div>
-
-    </div>
-
-    <div class="right-col">
-
-      <div class="sig-box wait" id="sigBox">
-        <div class="sig-lbl">سیگنال ربات</div>
-        <div class="sig-txt" id="sigTxt">صبر</div>
-        <div class="sig-why" id="sigWhy">در انتظار داده واقعی...</div>
-        <div class="sig-time" id="sigTime">--:--:--</div>
-        <div class="conf-bar-wrap"><div class="conf-bar" id="confBar" style="width:50%"></div></div>
-        <div class="conf-lbl">اطمینان: <span id="confPct">—</span>%</div>
-      </div>
-
-      <div class="qty-panel">
-        <div class="sec-title">🎯 تحلیل مقدار سرمایه</div>
-        <div class="qrow">
-          <div class="qfld">
-            <label>موجودی / بودجه</label>
-            <input type="number" class="qinp" id="budInp" placeholder="مقدار را وارد کنید">
+      <div class="calc-card">
+        <div class="sec-title">🧮 مدیریت سرمایه</div>
+        <div class="q-grid">
+          <div class="q-box">
+            <label>بودجه کل</label>
+            <div class="q-inp">
+              <input type="number" id="budInp" value="100">
+              <select id="curInp" class="mini">
+                <option value="IRT">تومان</option>
+                <option value="USDT">تتر</option>
+              </select>
+            </div>
           </div>
-          <div class="qfld narrow">
-            <label>واحد</label>
-            <select class="qinp" id="curInp">
-              <option value="IRR">تومان</option>
-              <option value="USD">USD</option>
-              <option value="USDT">USDT</option>
-              <option value="EUR">EUR</option>
-            </select>
+          <div class="q-box">
+            <label>ریسک معامله</label>
+            <div class="q-inp"><input type="number" id="riskInp" value="2"><span>%</span></div>
+          </div>
+          <div class="q-box">
+            <label>حد ضرر (SL)</label>
+            <div class="q-inp"><input type="number" id="slInp" value="1.5"><span>%</span></div>
           </div>
         </div>
-        <div class="qrow">
-          <div class="qfld"><label>درصد ریسک (%)</label><input type="number" class="qinp" id="riskInp" value="10"></div>
-          <div class="qfld"><label>حد ضرر (%)</label><input type="number" class="qinp" id="slInp" value="3"></div>
-        </div>
-        <button class="calc-btn" id="calcBtn">⚡ محاسبه با قیمت واقعی</button>
-        <div class="qres" id="qRes">
-          <div class="sec-title sm">📊 نتیجه تحلیل</div>
-          <div class="qcards">
-            <div class="qcard buy-card"><div class="qc-lbl">🟢 پیشنهاد خرید</div><div class="qc-val" id="bQ">—</div><div class="qc-unit" id="bU">واحد</div></div>
-            <div class="qcard sell-card"><div class="qc-lbl">🔴 پیشنهاد فروش</div><div class="qc-val" id="sQ">—</div><div class="qc-unit" id="sU">واحد</div></div>
+        <button class="calc-btn" id="calcBtn">محاسبه حجم ورود</button>
+        
+        <div class="q-result" id="qRes">
+          <div class="q-main-res">
+            <div class="q-item"><span>خرید:</span> <strong id="bQ">0</strong> <small id="bU">...</small></div>
+            <div class="q-item"><span>فروش:</span> <strong id="sQ">0</strong> <small id="sU">...</small></div>
           </div>
           <div class="qbr">
-            <div class="qbrow"><span>💰 بودجه کل</span><span id="br1">—</span></div>
+            <div class="qbrow"><span>💰 بودجه (تومان)</span><span id="br1">—</span></div>
             <div class="qbrow"><span>⚠️ در ریسک</span><span id="br2">—</span></div>
-            <div class="qbrow"><span>💲 قیمت لحظه‌ای</span><span id="br3">—</span></div>
+            <div class="qbrow"><span>💲 قیمت ورود</span><span id="br3">—</span></div>
             <div class="qbrow"><span>🛑 حد ضرر</span><span id="br4">—</span></div>
             <div class="qbrow"><span>🚀 هدف سود</span><span id="br5">—</span></div>
-            <div class="qbrow"><span>⚖️ نسبت R/R</span><span id="br6">1:2 ✅</span></div>
           </div>
           <div class="qadv" id="qAdv"></div>
         </div>
       </div>
 
       <div class="stats-panel">
-        <div class="sec-title">📈 آمار جلسه</div>
-        <div class="srow"><span class="skey">سیگنال خرید</span><span class="sval c-green" id="sBuy">0</span></div>
-        <div class="srow"><span class="skey">سیگنال فروش</span><span class="sval c-red" id="sSell">0</span></div>
-        <div class="srow"><span class="skey">سقف جلسه</span><span class="sval" id="sHi">—</span></div>
-        <div class="srow"><span class="skey">کف جلسه</span><span class="sval" id="sLo">—</span></div>
-        <div class="srow"><span class="skey">آخرین بروزرسانی</span><span class="sval" id="lastUp">—</span></div>
+        <div class="sec-title">📈 آمار لحظه‌ای</div>
+        <div class="srow"><span class="skey">سقف ۲۴ ساعته</span><span class="sval" id="hi24">—</span></div>
+        <div class="srow"><span class="skey">کف ۲۴ ساعته</span><span class="sval" id="lo24">—</span></div>
+        <div class="srow"><span class="skey">حجم ۲۴ ساعته</span><span class="sval" id="vol24">—</span></div>
+        <div class="srow"><span class="skey">تغییر ۲۴ ساعته</span><span class="sval" id="chg24Num">—</span></div>
+        <div class="srow"><span class="skey">آخرین آپدیت</span><span class="sval" id="lastUp">...</span></div>
       </div>
+    </aside>
 
-      <div class="log-panel">
-        <div class="sec-title">📋 لاگ سیگنال‌ها</div>
-        <div class="llist" id="lList"></div>
-      </div>
+  </main>
 
+  <footer class="ftr">
+    <div class="log-panel">
+      <div class="sec-title">📜 تاریخچه سیگنال‌های واقعی</div>
+      <div class="llist" id="lList"></div>
     </div>
-  </div>
+  </footer>
 </div>
+
 <script src="app.js"></script>
 </body>
 </html>
